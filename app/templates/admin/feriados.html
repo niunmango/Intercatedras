@@ -1,0 +1,108 @@
+{% extends "base.html" %}
+
+{% block title %}Feriados y Asuetos - {{ periodo.nombre_display }}{% endblock %}
+
+{% block content %}
+<div class="space-y-6">
+    <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div>
+            <div class="flex items-center gap-2 text-xs text-slate-500 mb-1">
+                <a href="{{ url_for('admin.dashboard') }}" class="hover:text-unco-600">Administración</a>
+                <span>/</span>
+                <a href="{{ url_for('admin.periodos') }}" class="hover:text-unco-600">Períodos</a>
+                <span>/</span>
+                <span class="text-slate-800 font-semibold">Feriados y Días Inhábiles</span>
+            </div>
+            <h1 class="text-2xl font-bold text-slate-900">Feriados y Asuetos: {{ periodo.nombre_display }}</h1>
+            <p class="text-xs text-slate-500 mt-0.5">Días no lectivos en los que el motor de reglas bloqueará la fijación de exámenes</p>
+        </div>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <!-- Formulario Nuevo Feriado (4 cols) -->
+        <div class="lg:col-span-4 bg-white p-6 rounded-2xl shadow-sm border border-slate-200 h-fit">
+            <h3 class="text-base font-bold text-slate-800 mb-4 flex items-center gap-2">
+                <i data-lucide="plus-circle" class="w-5 h-5 text-unco-600"></i> Agregar Día Inhábil
+            </h3>
+
+            <form method="POST" action="{{ url_for('admin.feriados', periodo_id=periodo.id) }}" class="space-y-4">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">Fecha</label>
+                    <input type="date" name="fecha" required
+                        min="{{ periodo.fecha_inicio_clases.isoformat() }}"
+                        max="{{ periodo.fecha_fin_clases.isoformat() }}"
+                        class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs">
+                </div>
+
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">Descripción / Motivo</label>
+                    <input type="text" name="descripcion" placeholder="Ej: Día del Veterano y de los Caídos en Malvinas" required
+                        class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs">
+                </div>
+
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">Tipo de Inhabilidad</label>
+                    <select name="tipo" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs">
+                        <option value="FERIADO_NACIONAL">Feriado Nacional</option>
+                        <option value="ASUETO_UNCO">Asueto Institucional UNCo / CURZAS</option>
+                        <option value="RECESO">Receso Académico</option>
+                    </select>
+                </div>
+
+                <button type="submit" class="w-full py-2.5 px-4 rounded-xl bg-unco-600 hover:bg-unco-700 text-white font-semibold text-xs transition shadow flex items-center justify-center gap-1.5">
+                    <i data-lucide="save" class="w-4 h-4"></i> Guardar Feriado
+                </button>
+            </form>
+        </div>
+
+        <!-- Listado de Feriados (8 cols) -->
+        <div class="lg:col-span-8 bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+            <div class="px-6 py-4 border-b border-slate-200 bg-slate-50 flex items-center justify-between">
+                <h3 class="text-sm font-bold text-slate-800">Días Inhábiles Registrados ({{ feriados | length }})</h3>
+            </div>
+            <div class="overflow-x-auto">
+                <table class="w-full text-left text-sm">
+                    <thead class="bg-slate-100/60 text-slate-600 uppercase text-[11px] font-bold border-b border-slate-200">
+                        <tr>
+                            <th class="px-6 py-3">Fecha</th>
+                            <th class="px-6 py-3">Motivo / Conmemoración</th>
+                            <th class="px-6 py-3">Tipo</th>
+                            <th class="px-6 py-3 text-right">Acción</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-slate-100">
+                        {% for f in feriados %}
+                        <tr class="hover:bg-slate-50/80">
+                            <td class="px-6 py-4 font-bold text-slate-800">{{ f.fecha | fecha_ar }}</td>
+                            <td class="px-6 py-4 text-xs font-semibold text-slate-700">{{ f.descripcion }}</td>
+                            <td class="px-6 py-4">
+                                <span class="px-2 py-0.5 rounded text-[10px] font-bold 
+                                    {% if f.tipo == 'FERIADO_NACIONAL' %}bg-sky-100 text-sky-800
+                                    {% elif f.tipo == 'ASUETO_UNCO' %}bg-purple-100 text-purple-800
+                                    {% else %}bg-slate-200 text-slate-700{% endif %}">
+                                    {{ f.tipo }}
+                                </span>
+                            </td>
+                            <td class="px-6 py-4 text-right">
+                                <form method="POST" action="{{ url_for('admin.eliminar_feriado', feriado_id=f.id) }}" onsubmit="return confirm('¿Eliminar feriado?');">
+                                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                    <button type="submit" class="p-1 text-slate-400 hover:text-rose-600 transition" title="Eliminar">
+                                        <i data-lucide="trash-2" class="w-4 h-4"></i>
+                                    </button>
+                                </form>
+                            </td>
+                        </tr>
+                        {% else %}
+                        <tr>
+                            <td colspan="4" class="px-6 py-8 text-center text-slate-400 italic">No hay feriados ni asuetos registrados para este período.</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

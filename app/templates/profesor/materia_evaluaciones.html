@@ -1,0 +1,258 @@
+{% extends "base.html" %}
+
+{% block title %}Planificar Evaluaciones - {{ materia.nombre }}{% endblock %}
+
+{% block content %}
+<div class="space-y-6">
+    <!-- Breadcrumb & Header -->
+    <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200">
+        <div class="flex items-center gap-2 text-xs text-slate-500 mb-1">
+            <a href="{{ url_for('profesor.dashboard') }}" class="hover:text-unco-600">Mis Cátedras</a>
+            <span>/</span>
+            <span class="text-slate-800 font-semibold">{{ materia.nombre }}</span>
+        </div>
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div>
+                <h1 class="text-2xl font-bold text-slate-900">{{ materia.nombre }}</h1>
+                <p class="text-xs text-slate-500 mt-1">
+                    Código: <strong class="text-slate-700">{{ materia.codigo }}</strong> | 
+                    Departamento: <strong class="text-slate-700">{{ materia.departamento.nombre }}</strong> | 
+                    Período: <strong class="text-slate-700">{{ periodo.nombre_display }}</strong>
+                </p>
+            </div>
+            <div class="text-xs text-slate-500 bg-slate-50 px-3 py-2 rounded-xl border border-slate-100">
+                Cursado: <strong>{{ periodo.fecha_inicio_clases | fecha_ar }}</strong> al <strong>{{ periodo.fecha_fin_clases | fecha_ar }}</strong>
+            </div>
+        </div>
+    </div>
+
+    <!-- Planes donde impacta la materia -->
+    {% for info in cronogramas_info %}
+    {% set crono = info.cronograma %}
+    <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+        <div class="bg-slate-50 px-6 py-4 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div>
+                <span class="text-xs font-bold text-unco-600 uppercase tracking-wide">Cronograma Asociado</span>
+                <h2 class="text-lg font-bold text-slate-800">
+                    {{ info.plan_materia.plan_estudio.carrera.nombre }} (Plan {{ info.plan_materia.plan_estudio.codigo_plan }}) - {{ info.plan_materia.anio_cursada }}º Año
+                </h2>
+                <span class="text-xs text-slate-500">
+                    Regla de intervalo requerida: <strong>{{ info.plan_materia.plan_estudio.intervalo_horas_min }} horas</strong>
+                </span>
+            </div>
+
+            <div class="flex items-center gap-2">
+                <span class="px-3 py-1 rounded-full text-xs font-bold 
+                    {% if crono.estado == 'PUBLICADO' %}bg-emerald-100 text-emerald-800
+                    {% elif crono.estado == 'EN_REVISION' %}bg-amber-100 text-amber-800
+                    {% else %}bg-slate-200 text-slate-700{% endif %}">
+                    Estado: {{ crono.estado }}
+                </span>
+            </div>
+        </div>
+
+        <div class="p-6 grid grid-cols-1 lg:grid-cols-12 gap-8">
+            <!-- Evaluaciones Registradas (Columna Izquierda / 7 cols) -->
+            <div class="lg:col-span-7 space-y-4">
+                <h3 class="text-sm font-bold text-slate-800 flex items-center gap-2">
+                    <i data-lucide="calendar-check" class="w-4 h-4 text-unco-600"></i> Instancias Evaluativas Registradas
+                </h3>
+
+                {% if info.evaluaciones %}
+                    <div class="space-y-3">
+                        {% for ev in info.evaluaciones %}
+                        <div class="p-4 rounded-xl border transition 
+                            {% if ev.estado == 'EN_CONFLICTO' %}bg-rose-50/50 border-rose-200
+                            {% elif ev.estado == 'APROBADA' %}bg-emerald-50/50 border-emerald-200
+                            {% else %}bg-slate-50 border-slate-200{% endif %}">
+                            <div class="flex items-start justify-between gap-2">
+                                <div>
+                                    <div class="flex items-center gap-2">
+                                        <span class="font-bold text-slate-900 text-sm">{{ ev.tipo_evaluacion.nombre }}</span>
+                                        <span class="px-2 py-0.5 rounded text-[10px] font-bold 
+                                            {% if ev.estado == 'EN_CONFLICTO' %}bg-rose-100 text-rose-800
+                                            {% elif ev.estado == 'APROBADA' %}bg-emerald-100 text-emerald-800
+                                            {% else %}bg-sky-100 text-sky-800{% endif %}">
+                                            {{ ev.estado }}
+                                        </span>
+                                    </div>
+                                    <div class="text-xs text-slate-600 mt-1 font-medium flex items-center gap-3">
+                                        <span>📅 <strong>{{ ev.fecha_evaluacion | fecha_ar }}</strong></span>
+                                        {% if ev.hora_inicio %}
+                                        <span>⏰ {{ ev.hora_inicio | hora_ar }} hs</span>
+                                        {% endif %}
+                                        <span>🏛️ {{ ev.modalidad }}{% if ev.aula %} ({{ ev.aula }}){% endif %}</span>
+                                    </div>
+                                    {% if ev.observaciones %}
+                                    <p class="text-xs text-slate-500 mt-1">Obs: {{ ev.observaciones }}</p>
+                                    {% endif %}
+
+                                    {% if ev.conflicto_detalle %}
+                                    <div class="mt-2 text-xs bg-rose-100 text-rose-800 p-2 rounded-lg font-medium">
+                                        ⚠️ Conflicto Ord. 1111/25: {{ ev.conflicto_detalle }}
+                                    </div>
+                                    {% endif %}
+                                </div>
+
+                                {% if crono.estado != 'PUBLICADO' %}
+                                <form method="POST" action="{{ url_for('profesor.eliminar_evaluacion', evaluacion_id=ev.id) }}" onsubmit="return confirm('¿Seguro que desea eliminar esta evaluación?');">
+                                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                    <button type="submit" class="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition" title="Eliminar evaluación">
+                                        <i data-lucide="trash-2" class="w-4 h-4"></i>
+                                    </button>
+                                </form>
+                                {% endif %}
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    <div class="p-8 rounded-xl bg-slate-50 border border-dashed border-slate-200 text-center">
+                        <i data-lucide="calendar" class="w-8 h-8 text-slate-400 mx-auto mb-2"></i>
+                        <p class="text-xs text-slate-500 font-medium">No se han registrado instancias evaluativas para esta materia.</p>
+                    </div>
+                {% endif %}
+            </div>
+
+            <!-- Formulario de Carga y Simulación en Vivo (Columna Derecha / 5 cols) -->
+            <div class="lg:col-span-5 bg-slate-50 p-5 rounded-xl border border-slate-200">
+                <h3 class="text-sm font-bold text-slate-800 flex items-center gap-2 mb-3">
+                    <i data-lucide="plus-circle" class="w-4 h-4 text-unco-600"></i> Proponer Nueva Fecha
+                </h3>
+
+                {% if crono.estado == 'PUBLICADO' %}
+                    <div class="p-4 rounded-lg bg-amber-50 border border-amber-200 text-amber-800 text-xs">
+                        🔒 El cronograma para este plan y año ya fue publicado oficialmente. Contacte al organizador del departamento para solicitar una reapertura o modificación consensuada.
+                    </div>
+                {% else %}
+                    <form method="POST" action="{{ url_for('profesor.nueva_evaluacion') }}" class="space-y-4" id="form-eval-{{ crono.id }}">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                        <input type="hidden" name="cronograma_id" value="{{ crono.id }}">
+                        <input type="hidden" name="materia_id" value="{{ materia.id }}">
+
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">Instancia Evaluativa</label>
+                            <select name="tipo_evaluacion_id" required class="w-full px-3 py-2 rounded-lg border border-slate-300 bg-white text-xs text-slate-800 focus:ring-2 focus:ring-unco-500">
+                                {% for t in tipos_evaluacion %}
+                                    <option value="{{ t.id }}">{{ t.nombre }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">Fecha Propuesta</label>
+                            <input type="date" name="fecha_evaluacion" required id="fecha-input-{{ crono.id }}"
+                                min="{{ periodo.fecha_inicio_clases.isoformat() }}"
+                                max="{{ periodo.fecha_fin_clases.isoformat() }}"
+                                onchange="simularFecha({{ crono.id }}, {{ materia.id }}, this.value)"
+                                class="w-full px-3 py-2 rounded-lg border border-slate-300 bg-white text-xs text-slate-800 focus:ring-2 focus:ring-unco-500">
+                        </div>
+
+                        <!-- Contenedor de Alerta en Tiempo Real -->
+                        <div id="feedback-{{ crono.id }}" class="hidden p-3 rounded-lg text-xs"></div>
+
+                        <div class="grid grid-cols-2 gap-2">
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-700 mb-1">Hora Inicio</label>
+                                <input type="time" name="hora_inicio" value="09:00" class="w-full px-2 py-1.5 rounded-lg border border-slate-300 bg-white text-xs">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-700 mb-1">Hora Fin</label>
+                                <input type="time" name="hora_fin" value="12:00" class="w-full px-2 py-1.5 rounded-lg border border-slate-300 bg-white text-xs">
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-2 gap-2">
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-700 mb-1">Modalidad</label>
+                                <select name="modalidad" class="w-full px-2 py-1.5 rounded-lg border border-slate-300 bg-white text-xs">
+                                    <option value="Presencial">Presencial</option>
+                                    <option value="Virtual">Virtual</option>
+                                    <option value="Mixta">Mixta</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-700 mb-1">Aula / Lugar</label>
+                                <input type="text" name="aula" placeholder="Ej: Aula Magna" class="w-full px-2 py-1.5 rounded-lg border border-slate-300 bg-white text-xs">
+                            </div>
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">Observaciones</label>
+                            <textarea name="observaciones" rows="2" placeholder="Detalles para los estudiantes..." class="w-full px-2 py-1.5 rounded-lg border border-slate-300 bg-white text-xs"></textarea>
+                        </div>
+
+                        <button type="submit" class="w-full py-2.5 px-4 rounded-xl bg-unco-600 hover:bg-unco-700 text-white font-semibold text-xs transition shadow flex items-center justify-center gap-1.5">
+                            <i data-lucide="save" class="w-4 h-4"></i> Guardar Evaluación
+                        </button>
+                    </form>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+async function simularFecha(cronogramaId, materiaId, fecha) {
+    if (!fecha) return;
+    const box = document.getElementById(`feedback-${cronogramaId}`);
+    box.className = "p-3 rounded-lg text-xs bg-slate-100 text-slate-600";
+    box.innerHTML = `<span class="flex items-center gap-1.5">⏳ Verificando reglas de Ord. 1111/25 en tiempo real...</span>`;
+    box.classList.remove("hidden");
+
+    try {
+        const csrfToken = document.querySelector('meta[name="csrf-token"]').getAttribute('content');
+        const response = await fetch("{{ url_for('profesor.api_validar_fecha') }}", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json",
+                "X-CSRFToken": csrfToken
+            },
+            body: JSON.stringify({
+                cronograma_id: cronogramaId,
+                materia_id: materiaId,
+                fecha: fecha
+            })
+        });
+
+        const data = await response.json();
+
+        if (data.is_valid) {
+            box.className = "p-3 rounded-lg text-xs bg-emerald-50 border border-emerald-200 text-emerald-800";
+            box.innerHTML = `<strong>✅ Fecha Válida:</strong> Cumple con la Ordenanza 1111/25 (≥48h/72h de intervalo y límite semanal respetado).`;
+        } else {
+            box.className = "p-3 rounded-lg text-xs bg-rose-50 border border-rose-200 text-rose-800";
+            let html = `<strong>⚠️ Alerta de Conflicto con Ord. 1111/25:</strong><ul class="list-disc pl-4 mt-1 space-y-0.5">`;
+            data.errors.forEach(err => {
+                html += `<li>${err}</li>`;
+            });
+            html += `</ul>`;
+
+            if (data.sugerencias && data.sugerencias.length > 0) {
+                html += `<div class="mt-2 pt-2 border-t border-rose-200"><strong>💡 Fechas alternativas recomendadas:</strong><div class="flex flex-wrap gap-1 mt-1">`;
+                data.sugerencias.forEach(sug => {
+                    html += `<button type="button" onclick="seleccionarSugerencia(${cronogramaId}, '${sug.fecha}')" class="px-2 py-0.5 bg-white border border-rose-300 hover:bg-rose-100 text-rose-900 rounded text-[11px] font-semibold">${sug.fecha_formateada}</button>`;
+                });
+                html += `</div></div>`;
+            }
+            box.innerHTML = html;
+        }
+    } catch (e) {
+        console.error(e);
+        box.className = "p-3 rounded-lg text-xs bg-slate-100 text-slate-600";
+        box.innerHTML = `No se pudo simular la fecha en este momento.`;
+    }
+}
+
+function seleccionarSugerencia(cronogramaId, fechaIso) {
+    const input = document.getElementById(`fecha-input-${cronogramaId}`);
+    if (input) {
+        input.value = fechaIso;
+        input.dispatchEvent(new Event('change'));
+    }
+}
+</script>
+{% endblock %}

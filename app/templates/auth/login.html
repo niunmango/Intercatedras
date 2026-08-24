@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+
+{% block title %}Iniciar Sesión{% endblock %}
+
+{% block content %}
+<div class="min-h-[70vh] flex items-center justify-center py-8">
+    <div class="w-full max-w-md bg-white p-8 rounded-2xl shadow-xl border border-slate-200">
+        <div class="text-center mb-8">
+            <div class="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-unco-50 text-unco-600 mb-3 shadow-inner">
+                <i data-lucide="lock" class="w-7 h-7"></i>
+            </div>
+            <h1 class="text-2xl font-bold text-slate-900">Acceso al Sistema</h1>
+            <p class="text-sm text-slate-500 mt-1">Gestión Intercátedras CURZAS UNCo</p>
+        </div>
+
+        <form method="POST" action="{{ url_for('auth.login', next=request.args.get('next')) }}" class="space-y-5">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+            <div>
+                <label for="email" class="block text-sm font-semibold text-slate-700 mb-1">Correo Electrónico Institucional</label>
+                <div class="relative">
+                    <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-400">
+                        <i data-lucide="mail" class="w-5 h-5"></i>
+                    </div>
+                    <input type="email" id="email" name="email" required autofocus placeholder="usuario@curzas.uncoma.edu.ar"
+                        class="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-unco-500 focus:border-unco-500 transition text-sm text-slate-800 placeholder-slate-400 shadow-sm">
+                </div>
+            </div>
+
+            <div>
+                <label for="password" class="block text-sm font-semibold text-slate-700 mb-1">Contraseña</label>
+                <div class="relative">
+                    <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-400">
+                        <i data-lucide="key" class="w-5 h-5"></i>
+                    </div>
+                    <input type="password" id="password" name="password" required placeholder="••••••••"
+                        class="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-unco-500 focus:border-unco-500 transition text-sm text-slate-800 placeholder-slate-400 shadow-sm">
+                </div>
+            </div>
+
+            <div class="flex items-center justify-between">
+                <label class="flex items-center gap-2 cursor-pointer">
+                    <input type="checkbox" name="remember" class="w-4 h-4 rounded text-unco-600 focus:ring-unco-500 border-slate-300">
+                    <span class="text-xs text-slate-600">Recordar sesión</span>
+                </label>
+            </div>
+
+            <button type="submit"
+                class="w-full py-3 px-4 rounded-xl bg-unco-600 hover:bg-unco-700 active:bg-unco-800 text-white font-semibold text-sm shadow-md hover:shadow-lg transition flex items-center justify-center gap-2">
+                <i data-lucide="log-in" class="w-4 h-4"></i> Ingresar al Panel
+            </button>
+        </form>
+
+        <div class="mt-8 pt-6 border-t border-slate-100 text-center">
+            <p class="text-xs text-slate-500">¿No tenés usuario asignado o tenés problemas de acceso?</p>
+            <p class="text-xs text-slate-600 font-medium mt-1">Contactá a la Secretaría Académica del CURZAS.</p>
+        </div>
+    </div>
+</div>
+{% endblock %}

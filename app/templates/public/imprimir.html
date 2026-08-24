@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Cronograma Oficial de Evaluaciones - {{ cronograma.titulo }}</title>
+    <style>
+        @page { size: A4 landscape; margin: 15mm; }
+        body { font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif; font-size: 11pt; color: #1e293b; margin: 0; padding: 20px; }
+        .header { border-bottom: 2px solid #0284c7; padding-bottom: 12px; margin-bottom: 20px; }
+        .title { font-size: 16pt; font-weight: bold; color: #0f172a; margin: 0; }
+        .subtitle { font-size: 11pt; color: #475569; margin-top: 4px; }
+        .badge { display: inline-block; padding: 4px 8px; font-size: 9pt; font-weight: bold; background: #e0f2fe; color: #0369a1; border-radius: 4px; }
+        table { width: 100%; border-collapse: collapse; margin-top: 15px; }
+        th, td { border: 1px solid #cbd5e1; padding: 8px 10px; text-align: left; font-size: 10pt; }
+        th { background-color: #f1f5f9; color: #334155; font-weight: bold; }
+        tr:nth-child(even) { background-color: #f8fafc; }
+        .footer { margin-top: 30px; font-size: 9pt; color: #64748b; border-top: 1px solid #e2e8f0; padding-top: 10px; text-align: center; }
+        .signature-box { display: flex; justify-content: space-around; margin-top: 40px; }
+        .sig { border-top: 1px solid #94a3b8; width: 200px; text-align: center; font-size: 9pt; padding-top: 5px; }
+        @media print {
+            .no-print { display: none; }
+        }
+    </style>
+</head>
+<body>
+    <div class="no-print" style="margin-bottom: 15px; text-align: right;">
+        <button onclick="window.print()" style="padding: 8px 16px; background: #0284c7; color: white; border: none; border-radius: 6px; cursor: pointer; font-weight: bold;">
+            🖨️ Imprimir / Guardar en PDF
+        </button>
+    </div>
+
+    <div class="header">
+        <div style="float: right; text-align: right;">
+            <div class="badge">ORDENANZA Nº 1111/25</div>
+            <div style="font-size: 9pt; color: #64748b; margin-top: 4px;">Publicado: {{ cronograma.fecha_publicacion.strftime('%d/%m/%Y') if cronograma.fecha_publicacion else 'Borrador Oficial' }}</div>
+        </div>
+        <div class="title">UNIVERSIDAD NACIONAL DEL COMAHUE</div>
+        <div class="subtitle">Centro Universitario Regional Zona Atlántica y Sur (CURZAS)</div>
+        <div style="margin-top: 8px; font-weight: bold; font-size: 13pt; color: #0284c7;">
+            {{ cronograma.titulo }}
+        </div>
+        <div style="font-size: 10pt; color: #64748b;">
+            Plan de Estudio: {{ cronograma.plan_estudio.codigo_plan }} | Período Lectivo: {{ cronograma.periodo.nombre_display }} ({{ cronograma.periodo.fecha_inicio_clases.strftime('%d/%m/%Y') }} al {{ cronograma.periodo.fecha_fin_clases.strftime('%d/%m/%Y') }})
+        </div>
+    </div>
+
+    <table>
+        <thead>
+            <tr>
+                <th style="width: 12%;">Fecha</th>
+                <th style="width: 28%;">Asignatura</th>
+                <th style="width: 18%;">Instancia Evaluativa</th>
+                <th style="width: 12%;">Horario</th>
+                <th style="width: 15%;">Modalidad / Aula</th>
+                <th style="width: 15%;">Observaciones</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for ev in evaluaciones %}
+            <tr>
+                <td><strong>{{ ev.fecha_evaluacion.strftime('%d/%m/%Y') }}</strong></td>
+                <td>{{ ev.materia.nombre }} <span style="font-size: 8pt; color: #64748b;">({{ ev.materia.codigo }})</span></td>
+                <td><strong>{{ ev.tipo_evaluacion.nombre }}</strong></td>
+                <td>{{ ev.hora_inicio.strftime('%H:%M') if ev.hora_inicio else 'A convenir' }}</td>
+                <td>{{ ev.modalidad }}{% if ev.aula %} (Aula: {{ ev.aula }}){% endif %}</td>
+                <td>{{ ev.observaciones or '-' }}</td>
+            </tr>
+            {% else %}
+            <tr>
+                <td colspan="6" style="text-align: center; color: #64748b;">No hay evaluaciones registradas.</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+    <div class="footer">
+        Documento oficial generado por el Sistema Intercátedras CURZAS UNCo en cumplimiento del Cronograma Inter-cátedras (Ord. 1111/25 y Ord. 0273/18).
+    </div>
+</body>
+</html>

@@ -1,0 +1,134 @@
+{% extends "base.html" %}
+
+{% block title %}Panel de Administración - CURZAS{% endblock %}
+
+{% block content %}
+<div class="space-y-6">
+    <!-- Header -->
+    <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200">
+        <span class="text-xs font-bold text-purple-600 uppercase tracking-wider">Administración de Plataforma</span>
+        <h1 class="text-2xl font-bold text-slate-900 mt-1">Gestión Central CURZAS UNCo</h1>
+        <p class="text-xs text-slate-500 mt-0.5">Control de estructura académica, períodos lectivos, usuarios y parámetros de la Ord. 1111/25</p>
+    </div>
+
+    <!-- Quick Stats Grid -->
+    <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-4">
+        <a href="{{ url_for('admin.periodos') }}" class="bg-white p-4 rounded-2xl border border-slate-200 hover:border-unco-400 shadow-sm transition flex flex-col items-center text-center group">
+            <div class="w-10 h-10 rounded-xl bg-sky-50 text-unco-600 flex items-center justify-center mb-2 group-hover:scale-110 transition">
+                <i data-lucide="calendar" class="w-5 h-5"></i>
+            </div>
+            <div class="text-xl font-bold text-slate-900">{{ stats.periodos }}</div>
+            <div class="text-[11px] text-slate-500 font-medium">Períodos</div>
+        </a>
+
+        <a href="{{ url_for('admin.departamentos') }}" class="bg-white p-4 rounded-2xl border border-slate-200 hover:border-unco-400 shadow-sm transition flex flex-col items-center text-center group">
+            <div class="w-10 h-10 rounded-xl bg-purple-50 text-purple-600 flex items-center justify-center mb-2 group-hover:scale-110 transition">
+                <i data-lucide="building-2" class="w-5 h-5"></i>
+            </div>
+            <div class="text-xl font-bold text-slate-900">{{ stats.departamentos }}</div>
+            <div class="text-[11px] text-slate-500 font-medium">Departamentos</div>
+        </a>
+
+        <a href="{{ url_for('admin.carreras') }}" class="bg-white p-4 rounded-2xl border border-slate-200 hover:border-unco-400 shadow-sm transition flex flex-col items-center text-center group">
+            <div class="w-10 h-10 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center mb-2 group-hover:scale-110 transition">
+                <i data-lucide="graduation-cap" class="w-5 h-5"></i>
+            </div>
+            <div class="text-xl font-bold text-slate-900">{{ stats.carreras }}</div>
+            <div class="text-[11px] text-slate-500 font-medium">Carreras</div>
+        </a>
+
+        <a href="{{ url_for('admin.materias') }}" class="bg-white p-4 rounded-2xl border border-slate-200 hover:border-unco-400 shadow-sm transition flex flex-col items-center text-center group">
+            <div class="w-10 h-10 rounded-xl bg-teal-50 text-teal-600 flex items-center justify-center mb-2 group-hover:scale-110 transition">
+                <i data-lucide="book-open" class="w-5 h-5"></i>
+            </div>
+            <div class="text-xl font-bold text-slate-900">{{ stats.materias }}</div>
+            <div class="text-[11px] text-slate-500 font-medium">Materias</div>
+        </a>
+
+        <a href="{{ url_for('admin.usuarios') }}" class="bg-white p-4 rounded-2xl border border-slate-200 hover:border-unco-400 shadow-sm transition flex flex-col items-center text-center group">
+            <div class="w-10 h-10 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center mb-2 group-hover:scale-110 transition">
+                <i data-lucide="users" class="w-5 h-5"></i>
+            </div>
+            <div class="text-xl font-bold text-slate-900">{{ stats.usuarios }}</div>
+            <div class="text-[11px] text-slate-500 font-medium">Usuarios</div>
+        </a>
+
+        <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm flex flex-col items-center text-center">
+            <div class="w-10 h-10 rounded-xl bg-rose-50 text-rose-600 flex items-center justify-center mb-2">
+                <i data-lucide="alert-triangle" class="w-5 h-5"></i>
+            </div>
+            <div class="text-xl font-bold text-rose-600">{{ stats.conflictos }}</div>
+            <div class="text-[11px] text-slate-500 font-medium">Conflictos</div>
+        </div>
+    </div>
+
+    <!-- Navigation Hub -->
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        <!-- Card 1: Calendario y Períodos -->
+        <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-sky-100 text-unco-700 flex items-center justify-center font-bold">
+                    <i data-lucide="calendar-range" class="w-5 h-5"></i>
+                </div>
+                <div>
+                    <h3 class="text-base font-bold text-slate-800">Calendario Académico</h3>
+                    <p class="text-xs text-slate-500">Períodos lectivos, feriados y asuetos</p>
+                </div>
+            </div>
+            <div class="flex flex-col gap-2 pt-2 border-t border-slate-100">
+                <a href="{{ url_for('admin.periodos') }}" class="px-3 py-2 rounded-xl bg-slate-50 hover:bg-sky-50 hover:text-unco-700 text-xs font-semibold text-slate-700 transition flex items-center justify-between">
+                    <span>Configurar Períodos</span> <i data-lucide="chevron-right" class="w-4 h-4"></i>
+                </a>
+            </div>
+        </div>
+
+        <!-- Card 2: Estructura Curricular -->
+        <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-indigo-100 text-indigo-700 flex items-center justify-center font-bold">
+                    <i data-lucide="layers" class="w-5 h-5"></i>
+                </div>
+                <div>
+                    <h3 class="text-base font-bold text-slate-800">Estructura Académica</h3>
+                    <p class="text-xs text-slate-500">Departamentos, carreras, planes y asignaturas</p>
+                </div>
+            </div>
+            <div class="flex flex-col gap-2 pt-2 border-t border-slate-100">
+                <a href="{{ url_for('admin.departamentos') }}" class="px-3 py-2 rounded-xl bg-slate-50 hover:bg-indigo-50 hover:text-indigo-700 text-xs font-semibold text-slate-700 transition flex items-center justify-between">
+                    <span>Departamentos</span> <i data-lucide="chevron-right" class="w-4 h-4"></i>
+                </a>
+                <a href="{{ url_for('admin.carreras') }}" class="px-3 py-2 rounded-xl bg-slate-50 hover:bg-indigo-50 hover:text-indigo-700 text-xs font-semibold text-slate-700 transition flex items-center justify-between">
+                    <span>Carreras</span> <i data-lucide="chevron-right" class="w-4 h-4"></i>
+                </a>
+                <a href="{{ url_for('admin.planes') }}" class="px-3 py-2 rounded-xl bg-slate-50 hover:bg-indigo-50 hover:text-indigo-700 text-xs font-semibold text-slate-700 transition flex items-center justify-between">
+                    <span>Planes de Estudio (Regla 48h / 72h)</span> <i data-lucide="chevron-right" class="w-4 h-4"></i>
+                </a>
+                <a href="{{ url_for('admin.materias') }}" class="px-3 py-2 rounded-xl bg-slate-50 hover:bg-indigo-50 hover:text-indigo-700 text-xs font-semibold text-slate-700 transition flex items-center justify-between">
+                    <span>Materias</span> <i data-lucide="chevron-right" class="w-4 h-4"></i>
+                </a>
+            </div>
+        </div>
+
+        <!-- Card 3: Usuarios y Cátedras -->
+        <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center font-bold">
+                    <i data-lucide="user-check" class="w-5 h-5"></i>
+                </div>
+                <div>
+                    <h3 class="text-base font-bold text-slate-800">Claustro Docente y Accesos</h3>
+                    <p class="text-xs text-slate-500">Cuentas, roles y asignación de cátedras</p>
+                </div>
+            </div>
+            <div class="flex flex-col gap-2 pt-2 border-t border-slate-100">
+                <a href="{{ url_for('admin.usuarios') }}" class="px-3 py-2 rounded-xl bg-slate-50 hover:bg-amber-50 hover:text-amber-800 text-xs font-semibold text-slate-700 transition flex items-center justify-between">
+                    <span>Usuarios y Permisos</span> <i data-lucide="chevron-right" class="w-4 h-4"></i>
+                </a>
+                <a href="{{ url_for('admin.catedras') }}" class="px-3 py-2 rounded-xl bg-slate-50 hover:bg-amber-50 hover:text-amber-800 text-xs font-semibold text-slate-700 transition flex items-center justify-between">
+                    <span>Asignar Cátedras a Docentes</span> <i data-lucide="chevron-right" class="w-4 h-4"></i>
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

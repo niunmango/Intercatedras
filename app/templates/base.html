@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="es" class="h-full bg-slate-50">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Sistema Intercátedras{% endblock %} - CURZAS UNCo</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        unco: {
+                            50: '#f0f7ff',
+                            100: '#e0effe',
+                            500: '#0284c7',
+                            600: '#0369a1',
+                            700: '#075985',
+                            800: '#0c4a6e',
+                            900: '#0a3652',
+                            dark: '#00284d',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <meta name="csrf-token" content="{{ csrf_token() }}">
+    {% block extra_head %}{% endblock %}
+</head>
+<body class="h-full flex flex-col font-sans text-slate-800 antialiased selection:bg-unco-500 selection:text-white">
+
+    <!-- Header / Navbar -->
+    <header class="bg-unco-dark text-white shadow-md sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-16">
+                <!-- Logo & Brand -->
+                <div class="flex items-center gap-3">
+                    <a href="{{ url_for('public.index') }}" class="flex items-center gap-3 group">
+                        <div class="w-10 h-10 rounded-lg bg-unco-600 flex items-center justify-center font-bold text-white text-xl shadow group-hover:bg-unco-500 transition">
+                            <i data-lucide="calendar-check" class="w-6 h-6"></i>
+                        </div>
+                        <div>
+                            <div class="font-bold text-base sm:text-lg leading-tight tracking-tight">CURZAS <span class="text-sky-300 font-normal">| UNCo</span></div>
+                            <div class="text-xs text-sky-200 font-medium">Cronograma Inter-cátedras (Ord. 1111/25)</div>
+                        </div>
+                    </a>
+                </div>
+
+                <!-- Navigation Links -->
+                <nav class="hidden md:flex items-center gap-2">
+                    <a href="{{ url_for('public.index') }}" class="px-3 py-2 rounded-md text-sm font-medium text-slate-200 hover:text-white hover:bg-unco-800 transition flex items-center gap-1.5">
+                        <i data-lucide="calendar" class="w-4 h-4"></i> Cronogramas Públicos
+                    </a>
+
+                    {% if current_user.is_authenticated %}
+                        {% if current_user.is_professor %}
+                        <a href="{{ url_for('profesor.dashboard') }}" class="px-3 py-2 rounded-md text-sm font-medium text-slate-200 hover:text-white hover:bg-unco-800 transition flex items-center gap-1.5">
+                            <i data-lucide="book-open" class="w-4 h-4"></i> Mis Cátedras
+                        </a>
+                        {% endif %}
+
+                        {% if current_user.is_organizer %}
+                        <a href="{{ url_for('organizador.dashboard') }}" class="px-3 py-2 rounded-md text-sm font-medium text-slate-200 hover:text-white hover:bg-unco-800 transition flex items-center gap-1.5">
+                            <i data-lucide="layout-grid" class="w-4 h-4"></i> Gestión Departamento
+                        </a>
+                        {% endif %}
+
+                        {% if current_user.is_admin %}
+                        <a href="{{ url_for('admin.dashboard') }}" class="px-3 py-2 rounded-md text-sm font-medium text-slate-200 hover:text-white hover:bg-unco-800 transition flex items-center gap-1.5">
+                            <i data-lucide="shield" class="w-4 h-4"></i> Administración
+                        </a>
+                        {% endif %}
+                    {% endif %}
+                </nav>
+
+                <!-- User Session / Login -->
+                <div class="flex items-center gap-3">
+                    {% if current_user.is_authenticated %}
+                        <div class="flex items-center gap-2">
+                            <a href="{{ url_for('auth.perfil') }}" class="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-unco-800 hover:bg-unco-700 transition text-xs sm:text-sm">
+                                <i data-lucide="user" class="w-4 h-4 text-sky-300"></i>
+                                <span class="font-medium hidden sm:inline">{{ current_user.nombre_completo }}</span>
+                                <span class="px-1.5 py-0.5 rounded text-[10px] uppercase font-bold tracking-wider 
+                                    {% if current_user.is_admin %}bg-purple-600 text-white
+                                    {% elif current_user.is_organizer %}bg-amber-600 text-white
+                                    {% else %}bg-sky-600 text-white{% endif %}">
+                                    {% if current_user.is_admin %}Admin
+                                    {% elif current_user.is_organizer %}Organizador
+                                    {% else %}Docente{% endif %}
+                                </span>
+                            </a>
+                            <a href="{{ url_for('auth.logout') }}" class="p-2 rounded-lg text-slate-300 hover:text-white hover:bg-red-600 transition" title="Cerrar Sesión">
+                                <i data-lucide="log-out" class="w-4 h-4"></i>
+                            </a>
+                        </div>
+                    {% else %}
+                        <a href="{{ url_for('auth.login') }}" class="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-sky-600 hover:bg-sky-500 text-white font-medium text-sm transition shadow-sm">
+                            <i data-lucide="log-in" class="w-4 h-4"></i> Ingreso Docente / Gestión
+                        </a>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Flash Messages Container -->
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-4 w-full">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                <div class="space-y-2">
+                {% for category, message in messages %}
+                    <div class="p-4 rounded-lg flex items-start gap-3 shadow-sm border 
+                        {% if category == 'success' %}bg-emerald-50 text-emerald-800 border-emerald-200
+                        {% elif category == 'danger' %}bg-rose-50 text-rose-800 border-rose-200
+                        {% elif category == 'warning' %}bg-amber-50 text-amber-900 border-amber-200
+                        {% else %}bg-sky-50 text-sky-800 border-sky-200{% endif %}" role="alert">
+                        <div class="shrink-0 mt-0.5">
+                            {% if category == 'success' %}<i data-lucide="check-circle" class="w-5 h-5 text-emerald-600"></i>
+                            {% elif category == 'danger' %}<i data-lucide="alert-octagon" class="w-5 h-5 text-rose-600"></i>
+                            {% elif category == 'warning' %}<i data-lucide="alert-triangle" class="w-5 h-5 text-amber-600"></i>
+                            {% else %}<i data-lucide="info" class="w-5 h-5 text-sky-600"></i>{% endif %}
+                        </div>
+                        <div class="flex-1 text-sm font-medium">{{ message }}</div>
+                        <button type="button" onclick="this.parentElement.remove()" class="text-slate-400 hover:text-slate-600">
+                            <i data-lucide="x" class="w-4 h-4"></i>
+                        </button>
+                    </div>
+                {% endfor %}
+                </div>
+            {% endif %}
+        {% endwith %}
+    </div>
+
+    <!-- Main Content Area -->
+    <main class="flex-1 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 w-full">
+        {% block content %}{% endblock %}
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-slate-900 text-slate-400 border-t border-slate-800 mt-auto">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+            <div class="flex flex-col md:flex-row items-center justify-between gap-4 text-xs">
+                <div>
+                    <span class="font-bold text-slate-200">CURZAS - Universidad Nacional del Comahue</span>
+                    <p class="text-slate-500 mt-0.5">Viedma, Río Negro. Aplicación de la Ordenanza Nº 1111/25 y Ordenanza Nº 0273/18.</p>
+                </div>
+                <div class="flex items-center gap-4">
+                    <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded bg-slate-800 text-sky-400 border border-slate-700">
+                        <i data-lucide="check-check" class="w-3.5 h-3.5"></i> Ord. 1111/25 Validada
+                    </span>
+                    <span>© {{ current_year }} Todos los derechos reservados.</span>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // Inicializar iconos de Lucide
+        lucide.createIcons();
+    </script>
+    {% block extra_scripts %}{% endblock %}
+</body>
+</html>

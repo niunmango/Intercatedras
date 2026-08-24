@@ -3,7 +3,37 @@ set -e
 
 echo "=== Iniciando Sistema Intercátedras CURZAS ==="
 
-# Esperar a que la base de datos esté lista
+# Resolver y esperar a que la base de datos esté lista
+RESOLVED_HOST=$(python3 - <<'EOF'
+import os
+import sys
+import socket
+
+host = os.environ.get("DB_HOST", "db")
+port = int(os.environ.get("DB_PORT", 3306))
+
+# Si no resuelve por nombre, buscar gateway o host.containers.internal
+try:
+    socket.gethostbyname(host)
+except socket.gaierror:
+    for fallback in ["host.containers.internal", "10.89.1.1", "10.88.0.1", "127.0.0.1"]:
+        try:
+            s = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+            s.settimeout(1)
+            s.connect((fallback, port))
+            s.close()
+            host = fallback
+            break
+        except Exception:
+            pass
+
+print(host)
+EOF
+)
+
+export DB_HOST="$RESOLVED_HOST"
+echo "Usando base de datos en: $DB_HOST:$DB_PORT"
+
 python3 - <<'EOF'
 import os
 import time
@@ -20,7 +50,7 @@ for i in range(max_retries):
         sock.settimeout(2)
         sock.connect((host, port))
         sock.close()
-        print("¡Conexión exitosa a la base de datos!")
+        print("¡Conexión exitosa a MariaDB!")
         break
     except Exception as e:
         print(f"Esperando a MariaDB ({i+1}/{max_retries})...")
